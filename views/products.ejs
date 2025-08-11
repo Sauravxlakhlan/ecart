@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Products</title>
+  <link rel="stylesheet" href="/css/product.css">
+  <script>
+    let currentIndex = 0;
+    const products = <%- JSON.stringify(products) %>;
+
+    function toggleDetails(id) {
+      const el = document.getElementById(id);
+      const card = el.closest('.product-card');
+      const isVisible = el.style.display === 'block';
+      el.style.display = isVisible ? 'none' : 'block';
+      card.classList.toggle('active', !isVisible);
+    }
+
+    function renderNextProducts() {
+      const container = document.getElementById('product-container');
+      const end = Math.min(currentIndex + 5, products.length);
+      for (let i = currentIndex; i < end; i++) {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <strong>${products[i].title}</strong> - ₹${products[i].price}
+          <div class="product-actions">
+            <button type="button" onclick="toggleDetails('details-${i}')">View Details</button>
+            <form action="/add-to-cart" method="POST" class="inline">
+              <input type="hidden" name="index" value="${i}">
+              <button type="submit">Add to Cart</button>
+            </form>
+          </div>
+          <div id="details-${i}" class="details">${products[i].description}</div>
+        `;
+        container.appendChild(card);
+      }
+      currentIndex = end;
+      if (currentIndex >= products.length) {
+        document.getElementById('loadMoreBtn').style.display = 'none';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', renderNextProducts);
+  </script>
+</head>
+<body>
+  <%- include('partials/navbar') %>
+
+  <div class="container">
+    <h2>Welcome <%= user.username %></h2>
+    <form action="/logout" method="POST" style="position: absolute; top: 20px; right: 20px;">
+      <button type="submit">Logout</button>
+    </form>
+    <form action="/cart" method="GET">
+      <button type="submit">View Cart</button>
+    </form>
+    <div id="product-container"></div>
+    <button id="loadMoreBtn" onclick="renderNextProducts()">Load More</button>
+  </div>
+</body>
+</html>

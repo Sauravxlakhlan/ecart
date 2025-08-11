@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reset Password</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+   
+
+  <div class="container">
+    <h2>Reset Password</h2>
+    <form action="/reset-password" method="POST">
+      <input type="hidden" name="email" value="<%= email %>">
+      <input name="otp" type="text" placeholder="OTP" required>
+      <input type="password" name="password" placeholder="New Password" required>
+      <button type="submit">Reset</button>
+    </form>
+  </div>
+</body>
+</html>

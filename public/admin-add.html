@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Products</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<nav style="background: #333; padding: 10px;">
+  <ul style="list-style: none; display: flex; margin: 0; padding: 0;">
+    <li style="margin-right: 15px;"><a href="/" style="color: white; text-decoration: none;">Home</a></li>
+    <li style="margin-right: 15px;"><a href="/views/products" style="color: white; text-decoration: none;">Products</a></li>
+    <li style="margin-right: 15px;"><a href="/cart" style="color: white; text-decoration: none;">Cart</a></li>
+    <li style="margin-right: 15px;"><a href="#" style="color: white; text-decoration: none;">Contact Us</a></li>
+      
+      </form>
+    </li>
+  </ul>
+</nav>
+
+
+  <div class="logout-container">
+    <form action="/logout" method="POST">
+      <button>Logout</button>
+    </form>
+  </div>
+
+  <div class="container">
+    <h2>Admin</h2>
+
+    <div class="btn-group">
+      <button onclick="showAddForm()">Add Product</button>
+      <button onclick="showProductList()">Show Products</button>
+    </div>
+
+    <div id="addForm" style="display:none;">
+      <form id="addProductForm" action="/add-product" method="POST">
+        <input name="title" placeholder="Title" required>
+        <input name="description" placeholder="Description" required>
+        <input type="number" name="price" placeholder="Price" required>
+        <input type="number" name="quantity" placeholder="Quantity" required>
+        <button type="submit">Add</button>
+      </form>
+    </div>
+
+    <div id="productSection">
+      <h3>Product List</h3>
+      <div id="list"></div>
+      <button id="loadMoreBtn">Load More</button>
+    </div>
+  </div>
+
+  <script>
+    let products = []
+    let currentPage = 1
+    const productsPerPage = 5
+
+    function renderProducts(page) {
+      const start = (page - 1) * productsPerPage
+      const end = start + productsPerPage
+      const sliced = products.slice(start, end)
+      const container = document.getElementById('list')
+
+      if (page === 1) container.innerHTML = ''
+
+      sliced.forEach((x, i) => {
+        const index = start + i
+        const div = document.createElement('div')
+        div.className = 'product-card'
+        div.innerHTML = `
+          <strong>${x.title}</strong> (₹${x.price}) - ${x.quantity}<br>
+          <form action="/delete-product" method="POST">
+            <input type="hidden" name="index" value="${index}">
+            <button type="submit">Delete</button>
+          </form>
+          <form action="/update-product" method="POST">
+            <input type="hidden" name="index" value="${index}">
+            <input name="title" value="${x.title}" required>
+            <input name="description" value="${x.description}" required>
+            <input type="number" name="price" value="${x.price}" required>
+            <input type="number" name="quantity" value="${x.quantity}" required>
+            <button type="submit">Update</button>
+          </form>
+        `
+        container.appendChild(div)
+      })
+    }
+
+    function loadMore() {
+      currentPage++
+      renderProducts(currentPage)
+      if (currentPage * productsPerPage >= products.length) {
+        document.getElementById('loadMoreBtn').style.display = 'none'
+      }
+    }
+
+    function showAddForm() {
+      document.getElementById('addForm').style.display = 'block'
+      document.getElementById('productSection').style.display = 'none'
+    }
+
+    function showProductList() {
+      document.getElementById('addForm').style.display = 'none'
+      document.getElementById('productSection').style.display = 'block'
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', function () {
+      setTimeout(() => {
+        showProductList()
+      }, 100)
+    })
+
+    fetch('/get-products')
+      .then(r => r.json())
+      .then(p => {
+        products = p
+        renderProducts(currentPage)
+        if (products.length <= productsPerPage) {
+          document.getElementById('loadMoreBtn').style.display = 'none'
+        }
+      })
+
+    document.getElementById('loadMoreBtn').addEventListener('click', loadMore)
+  </script>
+
+</body>
+</html>

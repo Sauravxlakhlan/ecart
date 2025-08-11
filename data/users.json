@@ -1,0 +1,46 @@
+[
+  {
+    "username": "Saurav",
+    "password": "123",
+    "email": "sauravlakhlan54@gmail.com",
+    "isAdmin": true,
+    "isVerified": true
+  },
+  {
+    "username": "Dikshit",
+    "password": "123",
+    "email": "2004dikshityadav@gmail.com",
+    "isAdmin": false,
+    "isVerified": true,
+    "cart": [
+      {
+        "title": "Shoes",
+        "description": "Nick",
+        "quantity": 2,
+        "quantityInStock": 5,
+        "price": 5000
+      }
+    ]
+  },
+  {
+    "username": "Raj",
+    "password": "123",
+    "email": "rajkhatana54321098@gmail.com",
+    "isAdmin": false,
+    "isVerified": true
+  },
+  {
+    "username": "Sahil Mor",
+    "password": "123",
+    "email": "morsahil652@gmail.com",
+    "isAdmin": false,
+    "isVerified": true
+  },
+  {
+    "username": "Saurav lakhlan",
+    "password": "123",
+    "email": "lakhlansaurav7@gmail.com",
+    "isAdmin": false,
+    "isVerified": true
+  }
+]

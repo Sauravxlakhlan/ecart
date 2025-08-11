@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Sign Up</h2>
+    <form action="/signup" method="POST">
+      <input name="username" type="text" placeholder="Username" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <label><input type="checkbox" name="isAdmin"> Is Admin</label>
+      <button type="submit">Register</button>
+    </form>
+    <div class="links">
+      <a href="/">Already have an account? Login</a>
+    </div>
+  </div>
+</body>
+</html>
