@@ -1,26 +1,44 @@
 [
   {
+    "title": "G-Wagon",
+    "description": "Mercedes",
+    "quantity": 1,
+    "price": 20000000,
+    "image": "/uploads/1754992384498-607672897.jpg"
+  },
+  {
+    "title": "Iphone",
+    "description": "Apple",
+    "quantity": 10,
+    "price": 150000,
+    "image": "/uploads/1754992412319-162580590.jpg"
+  },
+  {
     "title": "Shoes",
-    "description": "Nick",
-    "quantity": 5,
-    "price": 5000
-  },
-  {
-    "title": "Pants",
-    "description": "Zara",
-    "quantity": 2,
-    "price": 6000
-  },
-  {
-    "title": "Shirt",
-    "description": "HNM",
-    "quantity": 4,
-    "price": 4000
+    "description": "Red tape white shoes",
+    "quantity": 6,
+    "price": 2500,
+    "image": "/uploads/1754993193648-527237321.webp"
   },
   {
     "title": "Watch",
-    "description": "Smart Watch",
-    "quantity": 9,
-    "price": 1500
+    "description": "Titan",
+    "quantity": 2,
+    "price": 5500,
+    "image": "/uploads/1754993257058-274044026.webp"
+  },
+  {
+    "title": "Shirt",
+    "description": "H&M",
+    "quantity": 4500,
+    "price": 4300,
+    "image": "/uploads/1754993316764-441568219.webp"
+  },
+  {
+    "title": "Pants",
+    "description": "Formal Brown Pants (Zara)",
+    "quantity": 5,
+    "price": 2000,
+    "image": "/uploads/1754993364345-573584515.jpg"
   }
 ]

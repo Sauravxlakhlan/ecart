@@ -23,6 +23,7 @@
         const card = document.createElement('div');
         card.className = 'product-card';
         card.innerHTML = `
+          <img src="${products[i].image || '/images/default.png'}" alt="${products[i].title}" style="width: 150px; height: 150px;">
           <strong>${products[i].title}</strong> - ₹${products[i].price}
           <div class="product-actions">
             <button type="button" onclick="toggleDetails('details-${i}')">View Details</button>
@@ -46,7 +47,6 @@
 </head>
 <body>
   <%- include('partials/navbar') %>
-
   <div class="container">
     <h2>Welcome <%= user.username %></h2>
     <form action="/logout" method="POST" style="position: absolute; top: 20px; right: 20px;">

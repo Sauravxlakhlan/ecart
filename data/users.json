@@ -14,11 +14,20 @@
     "isVerified": true,
     "cart": [
       {
-        "title": "Shoes",
-        "description": "Nick",
-        "quantity": 2,
-        "quantityInStock": 5,
-        "price": 5000
+        "title": "G-Wagon",
+        "description": "Mercedes",
+        "quantity": 1,
+        "quantityInStock": 1,
+        "price": 20000000,
+        "image": "/uploads/1754992384498-607672897.jpg"
+      },
+      {
+        "title": "Iphone",
+        "description": "Apple",
+        "quantity": 1,
+        "quantityInStock": 10,
+        "price": 150000,
+        "image": "/uploads/1754992412319-162580590.jpg"
       }
     ]
   },

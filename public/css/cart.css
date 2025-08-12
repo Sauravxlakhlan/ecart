@@ -1,3 +1,18 @@
+:root {
+  --primary: #3498db;
+  --primary-dark: #2980b9;
+  --success: #2ecc71;
+  --success-dark: #27ae60;
+  --danger: #e74c3c;
+  --danger-dark: #c0392b;
+  --text-main: #2c3e50;
+  --text-subtle: #666;
+  --bg-light: #f0f2f5;
+  --bg-card: #ffffff;
+  --radius: 10px;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -6,53 +21,57 @@
 }
 
 body {
-  background-color: #f0f2f5;
-  color: #333;
+  background-color: var(--bg-light);
+  color: var(--text-main);
   padding: 40px 20px;
 }
 
 .container {
-  max-width: 900px;
+  max-width: 1000px;
   margin: auto;
-  background: #fff;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background: var(--bg-card);
+  padding: 40px 30px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
 }
 
 h2 {
-  font-size: 28px;
-  margin-bottom: 25px;
+  font-size: 30px;
+  margin-bottom: 30px;
   text-align: center;
-  color: #2c3e50;
+  color: var(--text-main);
 }
 
 p {
   font-size: 18px;
   text-align: center;
-  color: #666;
+  color: var(--text-subtle);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 30px;
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 th, td {
   text-align: left;
-  padding: 14px;
-  border-bottom: 1px solid #ddd;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 15px;
 }
 
 th {
-  background-color: #3498db;
+  background-color: var(--primary);
   color: white;
   font-weight: 500;
 }
 
 tr:nth-child(even) {
-  background-color: #f9f9f9;
+  background-color: #f8f9fb;
 }
 
 tr:hover {
@@ -71,14 +90,14 @@ button {
 
 button[name="action"][value="increase"],
 button[name="action"][value="decrease"] {
-  background-color: #2ecc71;
+  background-color: var(--success);
   color: white;
-  margin-right: 5px;
+  margin-right: 6px;
 }
 
 button[name="action"][value="increase"]:hover,
 button[name="action"][value="decrease"]:hover {
-  background-color: #27ae60;
+  background-color: var(--success-dark);
   transform: scale(1.05);
 }
 
@@ -87,42 +106,49 @@ form.inline {
 }
 
 form[action="/delete-cart-item"] button {
-  background-color: #e74c3c;
+  background-color: var(--danger);
   color: white;
 }
 
 form[action="/delete-cart-item"] button:hover {
-  background-color: #c0392b;
+  background-color: var(--danger-dark);
   transform: scale(1.05);
 }
 
 form[action="/logout"] button,
 form[action="/products"] button {
-  display: inline-block;
-  margin: 10px 10px 0 0;
-  background-color: #3498db;
+  background-color: var(--primary);
   color: white;
+  display: inline-block;
+  margin: 12px 12px 0 0;
 }
 
 form[action="/logout"] button:hover,
 form[action="/products"] button:hover {
-  background-color: #2980b9;
+  background-color: var(--primary-dark);
   transform: translateY(-2px);
 }
+
 form[action="/order"] button {
-  display: inline-block;
-  background-color: #2980b9;
+  background-color: var(--primary-dark);
   color: white;
-  padding: 10px 20px;
-  margin-top: 20px;
+  padding: 12px 24px;
+  margin-top: 25px;
+  font-size: 16px;
   border: none;
-  border-radius: 6px;
-  font-size: 14px;
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.3s ease, transform 0.3s ease;
 }
 
 form[action="/order"] button:hover {
-  background-color: #2980b9;
+  background-color: #1c6ea4;
   transform: translateY(-2px);
+}
+
+h3 {
+  text-align: right;
+  font-size: 22px;
+  margin-top: 20px;
+  color: var(--text-main);
 }
