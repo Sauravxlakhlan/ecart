@@ -6,6 +6,7 @@ const bodyParser = require('body-parser')
 const multer = require('multer')
 const app = express()
 
+app.use(bodyParser.json())
 app.use(bodyParser.urlencoded({ extended: false }))
 app.use(express.static('public'))
 app.set('view engine', 'ejs')
@@ -13,9 +14,11 @@ app.use(session({ secret: 'simple-key', resave: false, saveUninitialized: true }
 
 const USERS_FILE = path.join(__dirname, 'data', 'users.json')
 const PRODUCTS_FILE = path.join(__dirname, 'data', 'products.json')
+const ORDERS_FILE = path.join(__dirname, 'data', 'orders.json')
 
 if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, '[]')
 if (!fs.existsSync(PRODUCTS_FILE)) fs.writeFileSync(PRODUCTS_FILE, '[]')
+if (!fs.existsSync(ORDERS_FILE)) fs.writeFileSync(ORDERS_FILE, '[]')
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, 'public/uploads/'),
@@ -37,30 +40,58 @@ app.get('/signup', (req, res) => res.sendFile(path.join(__dirname, 'public', 'si
 app.get('/forgot', (req, res) => res.render('forgot'))
 
 app.get('/products', (req, res) => {
-  if (!req.session.user || req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || req.session.user.isAdmin) return res.redirect('/login')
   const products = JSON.parse(fs.readFileSync(PRODUCTS_FILE))
   res.render('products', { user: req.session.user, products })
 })
 
 app.get('/cart', (req, res) => {
-  if (!req.session.user)
-    return res.redirect('/login')
+  if (!req.session.user) return res.redirect('/login')
   const cart = req.session.user.cart || []
   res.render('cart', { cart })
 })
 
 app.get('/order', (req, res) => {
-  if (!req.session.user)
-    return res.redirect('/login')
+  if (!req.session.user) return res.redirect('/login')
   const user = req.session.user
   const cart = user.cart || []
   res.render('order', { user, cart })
 })
 
+app.get('/my-orders', (req, res) => {
+  if (!req.session.user) return res.redirect('/login')
+  const orders = JSON.parse(fs.readFileSync(ORDERS_FILE))
+  const myOrders = req.session.user.isAdmin ? orders : orders.filter(o => o.username === req.session.user.username)
+  res.render('my-orders', { user: req.session.user, orders: myOrders })
+})
+
+app.get('/my-orders-data', (req, res) => {
+  if (!req.session.user) return res.status(401).json([])
+  const orders = JSON.parse(fs.readFileSync(ORDERS_FILE))
+  const myOrders = req.session.user.isAdmin ? orders : orders.filter(o => o.username === req.session.user.username)
+  const mapped = myOrders.map(o => {
+    const total = (o.items || []).reduce((s, it) => s + (parseInt(it.price) * parseInt(it.quantity)), 0)
+    const coverImage = (o.items && o.items[0] && o.items[0].image) ? o.items[0].image : ''
+    return { ...o, total, coverImage }
+  })
+  res.json(mapped)
+})
+
+app.post('/update-order-status', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(401).json({ success: false })
+  const { orderId, status } = req.body
+  const orders = JSON.parse(fs.readFileSync(ORDERS_FILE))
+  const order = orders.find(o => o.orderId === orderId)
+  if (order) {
+    order.status = status
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2))
+    return res.json({ success: true })
+  }
+  res.json({ success: false })
+})
+
 app.get('/admin-add', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login')
   res.sendFile(path.join(__dirname, 'public', 'admin-add.html'))
 })
 
@@ -72,8 +103,7 @@ app.get('/get-products', (req, res) => {
 app.post('/signup', (req, res) => {
   const { username, password, email, isAdmin, mobile, address, city, pincode } = req.body
   const users = JSON.parse(fs.readFileSync(USERS_FILE))
-  if (users.some(u => u.username === username || u.email === email))
-    return res.send('User already exists')
+  if (users.some(u => u.username === username || u.email === email)) return res.send('User already exists')
   const otp = Math.floor(100000 + Math.random() * 900000).toString()
   const newUser = {
     username,
@@ -124,25 +154,17 @@ app.post('/logout', (req, res) => {
 })
 
 app.post('/add-product', upload.single('image'), (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login')
   const { title, description, quantity, price } = req.body
   const image = req.file ? `/uploads/${req.file.filename}` : null
   const products = JSON.parse(fs.readFileSync(PRODUCTS_FILE))
-  products.push({
-    title,
-    description,
-    quantity: parseInt(quantity),
-    price: parseInt(price),
-    image
-  })
+  products.push({ title, description, quantity: parseInt(quantity), price: parseInt(price), image })
   fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2))
   res.redirect('/admin-add')
 })
 
 app.post('/delete-product', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login')
   const { index } = req.body
   const products = JSON.parse(fs.readFileSync(PRODUCTS_FILE))
   if (products[index]) {
@@ -153,8 +175,7 @@ app.post('/delete-product', (req, res) => {
 })
 
 app.post('/update-product', upload.single('image'), (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login')
   const { index, title, description, quantity, price } = req.body
   const products = JSON.parse(fs.readFileSync(PRODUCTS_FILE))
   if (products[index]) {
@@ -178,18 +199,15 @@ function updateUserCartInFile(username, cart) {
 }
 
 app.post('/add-to-cart', (req, res) => {
-  if (!req.session.user || req.session.user.isAdmin)
-    return res.redirect('/login')
+  if (!req.session.user || req.session.user.isAdmin) return res.redirect('/login')
   const index = parseInt(req.body.index)
   const products = JSON.parse(fs.readFileSync(PRODUCTS_FILE))
-  if (isNaN(index) || index < 0 || index >= products.length)
-    return res.redirect('/products')
+  if (isNaN(index) || index < 0 || index >= products.length) return res.redirect('/products')
   const product = products[index]
   if (!req.session.user.cart) req.session.user.cart = []
   const cartItem = req.session.user.cart.find(i => i.title === product.title)
-  if (cartItem && cartItem.quantity < parseInt(product.quantity))
-    cartItem.quantity += 1
-  else if (!cartItem && parseInt(product.quantity) > 0)
+  if (cartItem && cartItem.quantity < parseInt(product.quantity)) cartItem.quantity += 1
+  else if (!cartItem && parseInt(product.quantity) > 0) {
     req.session.user.cart.push({
       title: product.title,
       description: product.description,
@@ -198,13 +216,13 @@ app.post('/add-to-cart', (req, res) => {
       price: product.price,
       image: product.image || null
     })
+  }
   updateUserCartInFile(req.session.user.username, req.session.user.cart)
   res.redirect('/cart')
 })
 
 app.post('/update-cart', (req, res) => {
-  if (!req.session.user)
-    return res.redirect('/login')
+  if (!req.session.user) return res.redirect('/login')
   const { index, action } = req.body
   const cart = req.session.user.cart || []
   const item = cart[index]
@@ -217,8 +235,7 @@ app.post('/update-cart', (req, res) => {
 })
 
 app.post('/delete-cart-item', (req, res) => {
-  if (!req.session.user)
-    return res.redirect('/login')
+  if (!req.session.user) return res.redirect('/login')
   const index = parseInt(req.body.index)
   if (!isNaN(index) && req.session.user.cart && req.session.user.cart.length > index) {
     req.session.user.cart.splice(index, 1)
@@ -228,21 +245,33 @@ app.post('/delete-cart-item', (req, res) => {
 })
 
 app.post('/place-order', (req, res) => {
-  if (!req.session.user)
-    return res.redirect('/login')
+  if (!req.session.user) return res.redirect('/login')
   const user = req.session.user
   const cart = user.cart || []
-  if (cart.length === 0) {
-    return res.send('Your cart is empty. Please add products before placing an order.')
-  }
+  if (cart.length === 0) return res.send('Your cart is empty. Please add products before placing an order.')
+  const { mobile, address, city, pincode } = req.body
+  const orders = JSON.parse(fs.readFileSync(ORDERS_FILE))
+  const orderId = 'ORD-' + Date.now()
+  orders.push({
+    orderId,
+    username: user.username,
+    items: cart,
+    status: 'Processing',
+    date: new Date().toISOString(),
+    shipping: {
+      username: user.username,
+      email: user.email,
+      mobile: mobile || user.mobile || '',
+      address: address || user.address || '',
+      city: city || user.city || '',
+      pincode: pincode || user.pincode || ''
+    }
+  })
+  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2))
   user.cart = []
   updateUserCartInFile(user.username, user.cart)
   req.session.user.cart = []
-  res.send(`
-    <h2>Order placed successfully!</h2>
-    <p>Thank you for shopping with us, ${user.username}.</p>
-    <a href="/products">Continue Shopping</a>
-  `)
+  res.render('order-success', { orderId, username: user.username })
 })
 
 app.get('/contact', (req, res) => {
@@ -252,5 +281,20 @@ app.get('/contact', (req, res) => {
   })
 })
 
+app.get('/admin-orders', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login')
+  res.render('admin-orders', { user: req.session.user })
+})
+
+app.get('/all-orders', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(401).json([])
+  const orders = JSON.parse(fs.readFileSync(ORDERS_FILE))
+  const mapped = orders.map(o => {
+    const total = (o.items || []).reduce((s, it) => s + (parseInt(it.price) * parseInt(it.quantity)), 0)
+    const coverImage = (o.items && o.items[0] && o.items[0].image) ? o.items[0].image : ''
+    return { ...o, total, coverImage }
+  })
+  res.json(mapped)
+})
 
 app.listen(3000, () => console.log('Server on http://localhost:3000'))

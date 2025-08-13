@@ -1,0 +1,50 @@
+[
+  {
+    "orderId": "ORD-1755080313904",
+    "username": "Dikshit",
+    "items": [
+      {
+        "title": "Iphone",
+        "description": "Apple",
+        "quantity": 1,
+        "quantityInStock": 10,
+        "price": 150000,
+        "image": "/uploads/1754992412319-162580590.jpg"
+      }
+    ],
+    "status": "Processing",
+    "date": "2025-08-13T10:18:33.904Z",
+    "shipping": {
+      "username": "Dikshit",
+      "email": "2004dikshityadav@gmail.com",
+      "mobile": "08607194054",
+      "address": "VILL GARWA POST OFFICE PATWAN TEHSIL SIWANI",
+      "city": "BHIWANI",
+      "pincode": "127021"
+    }
+  },
+  {
+    "orderId": "ORD-1755080327486",
+    "username": "Dikshit",
+    "items": [
+      {
+        "title": "Watch",
+        "description": "Titan",
+        "quantity": 1,
+        "quantityInStock": 2,
+        "price": 5500,
+        "image": "/uploads/1754993257058-274044026.webp"
+      }
+    ],
+    "status": "Processing",
+    "date": "2025-08-13T10:18:47.486Z",
+    "shipping": {
+      "username": "Dikshit",
+      "email": "2004dikshityadav@gmail.com",
+      "mobile": "08607194054",
+      "address": "VILL GARWA POST OFFICE PATWAN TEHSIL SIWANI",
+      "city": "BHIWANI",
+      "pincode": "127021"
+    }
+  }
+]

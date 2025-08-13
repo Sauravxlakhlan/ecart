@@ -40,5 +40,12 @@
     "quantity": 5,
     "price": 2000,
     "image": "/uploads/1754993364345-573584515.jpg"
+  },
+  {
+    "title": "dac",
+    "description": "dc",
+    "quantity": 22,
+    "price": 232,
+    "image": "/uploads/1755079907698-273628387.png"
   }
 ]

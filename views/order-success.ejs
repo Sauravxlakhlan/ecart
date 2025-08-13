@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Placed</title>
+</head>
+<body>
+
+  <header class="navbar">
+    <%- include('partials/navbar') %>
+  </header>
+
+  <main class="container">
+    <h2>Order placed successfully!</h2>
+    <div class="order-id">Your Order ID: <span><%= orderId %></span></div>
+    <p>Thank you for shopping with us, <%= username %>.</p>
+    <a href="/my-orders" class="view-orders-btn">View My Orders</a>
+  </main>
+
+</body>
+</html>

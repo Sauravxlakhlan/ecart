@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Orders</title>
+    <link rel="stylesheet" href="/css/navbar.css">
+
+</head>
+<body>
+
+<nav style="background:#333;padding:10px;">
+  <ul style="list-style:none;display:flex;margin:0;padding:0;">
+    <li style="margin-right:15px;"><a href="/admin-add" style="color:white;text-decoration:none;">Admin</a></li>
+    <li style="margin-right:15px;"><a href="/admin-orders" style="color:white;text-decoration:none;">Orders</a></li>
+    <li style="margin-right:15px;">
+      <form action="/logout" method="POST" style="display:inline;">
+        <button ">Logout</button>
+      </form>
+    </li>
+  </ul>
+</nav>
+<div style="max-width:1000px;margin:auto;padding:20px;">
+  <h2>All Orders</h2>
+  <div id="ordersList"></div>
+</div>
+<script>
+let orders=[]
+function money(n){return new Intl.NumberFormat('en-IN').format(n||0)}
+function renderOrders(){
+  const c=document.getElementById('ordersList')
+  c.innerHTML=''
+  if(!orders.length){c.innerHTML='<p>No orders.</p>';return}
+  orders.forEach((o,i)=>{
+    const div=document.createElement('div')
+    div.style.border='1px solid #ccc'
+    div.style.padding='10px'
+    div.style.marginBottom='10px'
+    const img=o.coverImage?`<img src="${o.coverImage}" style="max-width:100px;max-height:100px;object-fit:cover">`:''
+    div.innerHTML=`
+      <div style="display:flex;gap:16px;align-items:center;">
+        ${img}
+        <div style="flex:1">
+          <div><strong>Order ID:</strong> ${o.orderId}</div>
+          <div><strong>User:</strong> ${o.username}</div>
+          <div><strong>Status:</strong> ${o.status}</div>
+          <div><strong>Total Bill:</strong> ₹${money(o.total)}</div>
+          <form onsubmit="return updateStatus(event,${i})" style="margin-top:6px;">
+            <select name="status">
+              <option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option>
+              <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+              <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+              <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
+            </select>
+            <button type="submit">Update</button>
+          </form>
+          <button style="margin-top:8px;" onclick="seeMore(${i})">See More</button>
+        </div>
+      </div>
+      <div id="details-${i}" style="display:none;margin-top:10px;border-top:1px solid #ccc;padding-top:10px;">
+        <div style="margin-bottom:6px;"><strong>Placed:</strong> ${new Date(o.date).toLocaleString()}</div>
+        <div style="margin-bottom:6px;"><strong>Items:</strong></div>
+        <ul style="margin:0 0 10px 18px;padding:0;list-style:disc;">
+          ${(o.items||[]).map(it=>`<li>${it.title} × ${it.quantity} @ ₹${money(it.price)} = ₹${money(parseInt(it.price)*parseInt(it.quantity))}</li>`).join('')}
+        </ul>
+        <div style="margin-bottom:6px;"><strong>Shipping Details</strong></div>
+        <div>Name: ${o.shipping && o.shipping.username ? o.shipping.username : ''}</div>
+        <div>Email: ${o.shipping && o.shipping.email ? o.shipping.email : ''}</div>
+        <div>Mobile: ${o.shipping && o.shipping.mobile ? o.shipping.mobile : ''}</div>
+        <div>Address: ${o.shipping && o.shipping.address ? o.shipping.address : ''}</div>
+        <div>City: ${o.shipping && o.shipping.city ? o.shipping.city : ''}</div>
+        <div>Pincode: ${o.shipping && o.shipping.pincode ? o.shipping.pincode : ''}</div>
+      </div>
+    `
+    c.appendChild(div)
+  })
+}
+function seeMore(i){
+  const d=document.getElementById('details-'+i)
+  d.style.display=d.style.display==='none'?'block':'none'
+}
+function updateStatus(e,i){
+  e.preventDefault()
+  const status=e.target.status.value
+  fetch('/update-order-status',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({orderId:orders[i].orderId,status})
+  }).then(r=>r.json()).then(res=>{
+    if(res&&res.success){orders[i].status=status;renderOrders()}
+  })
+  return false
+}
+fetch('/all-orders').then(r=>r.json()).then(d=>{orders=d;renderOrders()})
+</script>
+</body>
+</html>

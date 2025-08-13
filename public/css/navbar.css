@@ -1,7 +1,7 @@
 nav {
   background: #222; 
   padding: 12px 30px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(58, 129, 34, 0.3);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -32,7 +32,7 @@ nav ul li a {
 
 nav ul li a:hover,
 nav ul li a:focus {
-  background-color: #3498db; /* Bright accent */
+  background-color: #3498db; 
   color: white;
   box-shadow: 0 4px 15px rgba(52, 152, 219, 0.6);
   outline: none;
@@ -47,3 +47,28 @@ nav ul li a:focus {
     padding: 15px 20px;
   }
 }
+nav ul li form button {
+  background: transparent;
+  color: #eee;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+nav ul li form button:hover,
+nav ul li form button:focus {
+  background-color: #3498db;
+  color: white;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.6);
+  outline: none;
+}
+
+nav ul li form {
+  display: inline-block;
+  margin: 0;
+}
+

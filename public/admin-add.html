@@ -3,16 +3,28 @@
 <head>
   <title>Admin Products</title>
   <link rel="stylesheet" href="/css/admin.css">
+  <style>
+  */
+  </style>
 </head>
 <body>
 
 <nav style="background: #333; padding: 10px;">
   <ul style="list-style: none; display: flex; margin: 0; padding: 0;">
     <li style="margin-right: 15px;"><a href="/" style="color: white; text-decoration: none;">Home</a></li>
-    <li style="margin-right: 15px;"><a href="/views/products" style="color: white; text-decoration: none;">Products</a></li>
-    <li style="margin-right: 15px;"><a href="/contact" style="color: white; text-decoration: none;">Contact Us</a></li>
+    <li style="margin-right: 15px;"><a href="/admin-orders" style="color: white; text-decoration: none;">User Orders</a></li>
   </ul>
 </nav>
+
+<div class="carousel-container">
+  <div class="carousel-slide">
+    <img src="a.jpg" alt="Slide 1">
+    <img src="b.webp" alt="Slide 2">
+    <img src="c.webp" alt="Slide 3">
+  </div>
+  <button class="carousel-btn prev">&#10094;</button>
+  <button class="carousel-btn next">&#10095;</button>
+</div>
 
 <div class="logout-container">
   <form action="/logout" method="POST">
@@ -47,78 +59,87 @@
 </div>
 
 <script>
-  let products = []
-  let currentPage = 1
-  const productsPerPage = 5
+let slideIndex = 0
+const slideContainer = document.querySelector('.carousel-slide')
+const slides = document.querySelectorAll('.carousel-slide img')
+const prevBtn = document.querySelector('.carousel-btn.prev')
+const nextBtn = document.querySelector('.carousel-btn.next')
 
-  function renderProducts(page) {
-    const start = (page - 1) * productsPerPage
-    const end = start + productsPerPage
-    const sliced = products.slice(start, end)
-    const container = document.getElementById('list')
+function showSlide(index) {
+  if(index < 0) slideIndex = slides.length - 1
+  else if(index >= slides.length) slideIndex = 0
+  else slideIndex = index
+  slideContainer.style.transform = `translateX(-${slideIndex * 100}%)`
+}
 
-    if (page === 1) container.innerHTML = ''
+prevBtn.addEventListener('click', () => showSlide(slideIndex - 1))
+nextBtn.addEventListener('click', () => showSlide(slideIndex + 1))
+setInterval(() => showSlide(slideIndex + 1), 4000)
 
-    sliced.forEach((x, i) => {
-      const index = start + i
-      const div = document.createElement('div')
-      div.className = 'product-card'
-      div.innerHTML = `
-        <img src="${x.image || ''}" alt="${x.title}" style="max-width:150px; max-height:150px; display:block; margin-bottom:5px;">
-        <strong>${x.title}</strong> (₹${x.price}) - ${x.quantity}<br>
-        <form action="/delete-product" method="POST">
-          <input type="hidden" name="index" value="${index}">
-          <button type="submit">Delete</button>
-        </form>
-        <form action="/update-product" method="POST" enctype="multipart/form-data">
-          <input type="hidden" name="index" value="${index}">
-          <input name="title" value="${x.title}" required>
-          <input name="description" value="${x.description}" required>
-          <input type="number" name="price" value="${x.price}" required>
-          <input type="number" name="quantity" value="${x.quantity}" required>
-          <input type="file" name="image" accept="image/*">
-          <button type="submit">Update</button>
-        </form>
-      `
-      container.appendChild(div)
-    })
-  }
+let products = []
+let currentPage = 1
+const productsPerPage = 5
 
-  function loadMore() {
-    currentPage++
+function renderProducts(page) {
+  const start = (page - 1) * productsPerPage
+  const end = start + productsPerPage
+  const sliced = products.slice(start, end)
+  const container = document.getElementById('list')
+  if (page === 1) container.innerHTML = ''
+  sliced.forEach((x, i) => {
+    const index = start + i
+    const div = document.createElement('div')
+    div.className = 'product-card'
+    div.innerHTML = `
+      <img src="${x.image || ''}" alt="${x.title}" style="max-width:150px; max-height:150px; display:block; margin-bottom:5px;">
+      <strong>${x.title}</strong> (₹${x.price}) - ${x.quantity}<br>
+      <form action="/delete-product" method="POST">
+        <input type="hidden" name="index" value="${index}">
+        <button type="submit">Delete</button>
+      </form>
+      <form action="/update-product" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="index" value="${index}">
+        <input name="title" value="${x.title}" required>
+        <input name="description" value="${x.description}" required>
+        <input type="number" name="price" value="${x.price}" required>
+        <input type="number" name="quantity" value="${x.quantity}" required>
+        <input type="file" name="image" accept="image/*">
+        <button type="submit">Update</button>
+      </form>
+    `
+    container.appendChild(div)
+  })
+}
+
+function loadMore() {
+  currentPage++
+  renderProducts(currentPage)
+  if (currentPage * productsPerPage >= products.length) document.getElementById('loadMoreBtn').style.display = 'none'
+}
+
+function showAddForm() {
+  document.getElementById('addForm').style.display = 'block'
+  document.getElementById('productSection').style.display = 'none'
+}
+
+function showProductList() {
+  document.getElementById('addForm').style.display = 'none'
+  document.getElementById('productSection').style.display = 'block'
+}
+
+document.getElementById('addProductForm').addEventListener('submit', function () {
+  setTimeout(() => showProductList(), 100)
+})
+
+fetch('/get-products')
+  .then(r => r.json())
+  .then(p => {
+    products = p
     renderProducts(currentPage)
-    if (currentPage * productsPerPage >= products.length) {
-      document.getElementById('loadMoreBtn').style.display = 'none'
-    }
-  }
-
-  function showAddForm() {
-    document.getElementById('addForm').style.display = 'block'
-    document.getElementById('productSection').style.display = 'none'
-  }
-
-  function showProductList() {
-    document.getElementById('addForm').style.display = 'none'
-    document.getElementById('productSection').style.display = 'block'
-  }
-
-  document.getElementById('addProductForm').addEventListener('submit', function () {
-    setTimeout(() => {
-      showProductList()
-    }, 100)
+    if (products.length <= productsPerPage) document.getElementById('loadMoreBtn').style.display = 'none'
   })
 
-  fetch('/get-products')
-    .then(r => r.json())
-    .then(p => {
-      products = p
-      renderProducts(currentPage)
-      if (products.length <= productsPerPage) {
-        document.getElementById('loadMoreBtn').style.display = 'none'
-      }
-    })
-
-  document.getElementById('loadMoreBtn').addEventListener('click', loadMore)
+document.getElementById('loadMoreBtn').addEventListener('click', loadMore)
 </script>
 
 </body>

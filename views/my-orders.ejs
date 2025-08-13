@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Orders</title>
+  <link rel="stylesheet" href="/css/my-order.css">
+  <link rel="stylesheet" href="/css/navbar.css">
+</head>
+<body>
+<nav style="background:#333;padding:10px;">
+  <ul style="list-style:none;display:flex;margin:0;padding:0;">
+    <li style="margin-right:15px;"><a href="/products" style="color:white;text-decoration:none;">Products</a></li>
+    <li style="margin-right:15px;"><a href="/cart" style="color:white;text-decoration:none;">Cart</a></li>
+    <li style="margin-right:15px;"><a href="/my-orders" style="color:white;text-decoration:none;">My Orders</a></li>
+    <li style="margin-right:15px;">
+      <form action="/logout" method="POST" style="display:inline;">
+        <button style="background:none;color:white;border:none;cursor:pointer;">Logout</button>
+      </form>
+    </li>
+  </ul>
+</nav>
+<div style="max-width:900px;margin:auto;padding:20px;">
+  <h2>My Orders</h2>
+  <div id="ordersList"></div>
+</div>
+<script>
+let orders=[]
+function money(n){return new Intl.NumberFormat('en-IN').format(n||0)}
+function renderOrders(){
+  const c=document.getElementById('ordersList')
+  c.innerHTML=''
+  if(!orders.length){c.innerHTML='<p>No orders yet.</p>';return}
+  orders.forEach((o,i)=>{
+    const div=document.createElement('div')
+    div.style.border='1px solid #ccc'
+    div.style.padding='10px'
+    div.style.marginBottom='10px'
+    const img=o.coverImage?`<img src="${o.coverImage}" style="max-width:100px;max-height:100px;object-fit:cover">`:''
+    div.innerHTML=`
+      <div style="display:flex;gap:16px;align-items:center;">
+        ${img}
+        <div>
+          <div><strong>Order ID:</strong> ${o.orderId}</div>
+          <div><strong>Status:</strong> ${o.status}</div>
+          <div><strong>Total Bill:</strong> ₹${money(o.total)}</div>
+          <button onclick="seeMore(${i})">See More</button>
+          ${o.status==='Processing'?`<button onclick="cancelOrder('${o.orderId}')">Cancel Order</button>`:''}
+        </div>
+      </div>
+      <div id="details-${i}" style="display:none;margin-top:10px;border-top:1px solid #ccc;padding-top:10px;">
+        <div style="margin-bottom:6px;"><strong>Placed:</strong> ${new Date(o.date).toLocaleString()}</div>
+        <div style="margin-bottom:6px;"><strong>Items:</strong></div>
+        <ul style="margin:0 0 10px 18px;padding:0;list-style:disc;">
+          ${(o.items||[]).map(it=>`<li>${it.title} × ${it.quantity} @ ₹${money(it.price)} = ₹${money(parseInt(it.price)*parseInt(it.quantity))}</li>`).join('')}
+        </ul>
+        <div style="margin-bottom:6px;"><strong>Shipping Details</strong></div>
+        <div>Name: ${o.shipping && o.shipping.username ? o.shipping.username : ''}</div>
+        <div>Email: ${o.shipping && o.shipping.email ? o.shipping.email : ''}</div>
+        <div>Mobile: ${o.shipping && o.shipping.mobile ? o.shipping.mobile : ''}</div>
+        <div>Address: ${o.shipping && o.shipping.address ? o.shipping.address : ''}</div>
+        <div>City: ${o.shipping && o.shipping.city ? o.shipping.city : ''}</div>
+        <div>Pincode: ${o.shipping && o.shipping.pincode ? o.shipping.pincode : ''}</div>
+      </div>
+    `
+    c.appendChild(div)
+  })
+}
+function seeMore(i){
+  const d=document.getElementById('details-'+i)
+  d.style.display=d.style.display==='none'?'block':'none'
+}
+function cancelOrder(orderId){
+  fetch('/cancel-order',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({orderId})
+  }).then(r=>r.json()).then(d=>{
+    if(d.success){
+      alert('Order cancelled successfully')
+      fetchOrders()
+    }else{
+      alert(d.message||'Failed to cancel order')
+    }
+  })
+}
+function fetchOrders(){
+  fetch('/my-orders-data').then(r=>r.json()).then(d=>{orders=d;renderOrders()})
+}
+fetchOrders()
+</script>
+</body>
+</html>
