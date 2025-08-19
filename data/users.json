@@ -4,7 +4,9 @@
     "password": "123",
     "email": "sauravlakhlan54@gmail.com",
     "isAdmin": true,
-    "isVerified": true
+    "isVerified": true,
+    "resetOtp": "245255",
+    "otpExpires": 1755589977251
   },
   {
     "username": "Dikshit",
@@ -12,7 +14,16 @@
     "email": "2004dikshityadav@gmail.com",
     "isAdmin": false,
     "isVerified": true,
-    "cart": []
+    "cart": [
+      {
+        "title": "Shoes",
+        "description": "Red tape white sneakers",
+        "quantity": 2,
+        "quantityInStock": 6,
+        "price": 2500,
+        "image": "/uploads/1754993193648-527237321.webp"
+      }
+    ]
   },
   {
     "username": "Raj",
@@ -22,17 +33,39 @@
     "isVerified": true
   },
   {
-    "username": "Sahil Mor",
-    "password": "123",
-    "email": "morsahil652@gmail.com",
-    "isAdmin": false,
-    "isVerified": true
-  },
-  {
     "username": "Saurav lakhlan",
     "password": "123",
     "email": "lakhlansaurav7@gmail.com",
     "isAdmin": false,
     "isVerified": true
+  },
+  {
+    "username": "Sahil Mor",
+    "password": "123",
+    "email": "morsahil652@gmail.com",
+    "isAdmin": false,
+    "isVerified": false,
+    "registerOtp": "286998",
+    "otpExpires": 1755587240538,
+    "cart": []
+  },
+  {
+    "username": "Deepesh Rohilla",
+    "password": "123",
+    "email": "deepeshrohilla.2005@gmail.com",
+    "isAdmin": false,
+    "isVerified": true,
+    "cart": [
+      {
+        "title": "Shoes",
+        "description": "Red tape white sneakers",
+        "quantity": 1,
+        "quantityInStock": 6,
+        "price": 2500,
+        "image": "/uploads/1754993193648-527237321.webp"
+      }
+    ],
+    "resetOtp": "465746",
+    "otpExpires": 1755588644902
   }
 ]

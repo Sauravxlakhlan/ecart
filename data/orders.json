@@ -1,43 +1,27 @@
 [
   {
-    "orderId": "ORD-1755080313904",
+    "orderId": "ORD-1755152256342",
     "username": "Dikshit",
     "items": [
       {
-        "title": "Iphone",
-        "description": "Apple",
+        "title": "G-Wagon",
+        "description": "Mercedes",
         "quantity": 1,
-        "quantityInStock": 10,
-        "price": 150000,
-        "image": "/uploads/1754992412319-162580590.jpg"
-      }
-    ],
-    "status": "Processing",
-    "date": "2025-08-13T10:18:33.904Z",
-    "shipping": {
-      "username": "Dikshit",
-      "email": "2004dikshityadav@gmail.com",
-      "mobile": "08607194054",
-      "address": "VILL GARWA POST OFFICE PATWAN TEHSIL SIWANI",
-      "city": "BHIWANI",
-      "pincode": "127021"
-    }
-  },
-  {
-    "orderId": "ORD-1755080327486",
-    "username": "Dikshit",
-    "items": [
+        "quantityInStock": 1,
+        "price": 20000000,
+        "image": "/uploads/1754992384498-607672897.jpg"
+      },
       {
         "title": "Watch",
         "description": "Titan",
-        "quantity": 1,
+        "quantity": 2,
         "quantityInStock": 2,
         "price": 5500,
         "image": "/uploads/1754993257058-274044026.webp"
       }
     ],
     "status": "Processing",
-    "date": "2025-08-13T10:18:47.486Z",
+    "date": "2025-08-14T06:17:36.343Z",
     "shipping": {
       "username": "Dikshit",
       "email": "2004dikshityadav@gmail.com",
@@ -47,4 +31,5 @@
       "pincode": "127021"
     }
   }
+ 
 ]

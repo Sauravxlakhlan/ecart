@@ -1,0 +1,40 @@
+<link rel="stylesheet" href="/css/payment.css">
+
+<div class="container">
+  <h2>Confirm Your Payment</h2>
+  <p>Total: ₹<%= total %></p>
+  <form id="paymentForm">
+    <button type="button" id="payBtn">Pay Now</button>
+    <button type="button" id="backBtn">Back</button>
+  </form>
+</div>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById("payBtn").addEventListener("click", async () => {
+  const res = await fetch("/create-order", { method: "POST" })
+  const order = await res.json()
+
+  var options = {
+    key: "rzp_test_R5JZxck5V5VY2g",
+    amount: order.amount,
+    currency: "INR",
+    order_id: order.id,
+    handler: async function (response) {
+      await fetch("/verify-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ response })
+      })
+      window.location.href = "/my-orders"
+    }
+  }
+  var rzp1 = new Razorpay(options)
+  rzp1.open()
+})
+
+document.getElementById("backBtn").addEventListener("click", () => {
+  window.location.href = "/order?"
+})
+</script>

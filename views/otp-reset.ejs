@@ -2,19 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Reset Password</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <title>OTP Verification</title>
+          <link rel="stylesheet" href="/css/forgot.css">
 </head>
 <body>
-   
-
   <div class="container">
-    <h2>Reset Password</h2>
+    <h2><b>Reset Your Password</b></h2>
     <form action="/reset-password" method="POST">
       <input type="hidden" name="email" value="<%= email %>">
-      <input name="otp" type="text" placeholder="OTP" required>
-      <input type="password" name="password" placeholder="New Password" required>
-      <button type="submit">Reset</button>
+      <input type="text" name="otp" placeholder="Enter OTP" required>
+      <input type="password" name="newPassword" placeholder="New Password" required>
+      <button type="submit">Reset Password</button>
     </form>
   </div>
 </body>
